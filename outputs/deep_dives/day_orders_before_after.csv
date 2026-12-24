@@ -1,0 +1,3 @@
+phase,day_orders,day_customers,orders_per_day_customer
+before launch,143255,36244,3.95
+after launch,144383,36352,3.97

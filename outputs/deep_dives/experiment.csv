@@ -1,0 +1,4 @@
+metric,free_delivery,control,difference,ci_low,ci_high
+night_orders,0.7467,0.6501,0.0966,0.067,0.1262
+night_contribution,27.8211,40.2984,-12.4774,-14.1554,-10.7993
+day_orders,3.4539,3.4213,0.0326,-0.026,0.0912

@@ -1,0 +1,6 @@
+city,orders_per_store_night,contribution_now,break_even_now,contribution_with_fee,break_even_with_fee
+Bengaluru,45.0,49.39,46.6,61.83,37.2
+Mumbai,40.1,48.01,47.9,61.93,37.1
+Gurugram,23.4,47.68,48.2,61.08,37.7
+Hyderabad,22.6,49.65,46.3,63.28,36.3
+All cities,32.7,48.71,47.2,61.99,37.1

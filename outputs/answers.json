@@ -1,0 +1,175 @@
+[
+  {
+    "id": "q01",
+    "question": "Q1. How many delivered orders are there after cleaning (all 16 weeks)?",
+    "rows": [
+      {
+        "delivered_orders": 316981
+      }
+    ],
+    "sql": "-- Q1. How many delivered orders are there after cleaning (all 16 weeks)?\nSELECT count(*) AS delivered_orders\nFROM orders_clean;\n"
+  },
+  {
+    "id": "q02",
+    "question": "Q2. What is the net GMV (GMV minus refunds) by city since launch?",
+    "rows": [
+      {
+        "city_rank": 1,
+        "city": "Bengaluru",
+        "net_gmv": 32123771.74
+      },
+      {
+        "city_rank": 2,
+        "city": "Mumbai",
+        "net_gmv": 29164027.49
+      },
+      {
+        "city_rank": 3,
+        "city": "Gurugram",
+        "net_gmv": 17017372.66
+      },
+      {
+        "city_rank": 4,
+        "city": "Hyderabad",
+        "net_gmv": 16815852.52
+      }
+    ],
+    "sql": "-- Q2. What is the net GMV (GMV minus refunds) by city since launch?\nWITH sales AS (\n    SELECT city, sum(gmv) AS gmv FROM orders_clean WHERE since_launch GROUP BY city\n),\nrefunds AS (\n    SELECT city, sum(refund_gmv) AS refunds FROM refunds_clean WHERE since_launch GROUP BY city\n)\nSELECT\n    rank() OVER (ORDER BY gmv - refunds DESC) AS city_rank,\n    city,\n    gmv - refunds                             AS net_gmv\nFROM sales JOIN refunds USING (city)\nORDER BY city_rank;\n"
+  },
+  {
+    "id": "q03",
+    "question": "Q3. What share of orders since launch are night orders (%)?",
+    "rows": [
+      {
+        "night_share_pct": 16.89
+      }
+    ],
+    "sql": "-- Q3. What share of orders since launch are night orders (%)?\nSELECT round(100.0 * count(*) FILTER (WHERE period = 'night') / count(*), 2) AS night_share_pct\nFROM orders_clean\nWHERE since_launch;\n"
+  },
+  {
+    "id": "q04",
+    "question": "Q4. What is the average order value of night and day orders since launch?",
+    "rows": [
+      {
+        "period": "night",
+        "avg_order_value": 475.08
+      },
+      {
+        "period": "day",
+        "avg_order_value": 575.3
+      }
+    ],
+    "sql": "-- Q4. What is the average order value of night and day orders since launch?\nSELECT period, round(avg(gmv), 2) AS avg_order_value\nFROM orders_clean\nWHERE since_launch\nGROUP BY period\nORDER BY period DESC;\n"
+  },
+  {
+    "id": "q05",
+    "question": "Q5. What is the on-time % for night and for day orders since launch?",
+    "rows": [
+      {
+        "period": "night",
+        "on_time_pct": 80.31
+      },
+      {
+        "period": "day",
+        "on_time_pct": 66.58
+      }
+    ],
+    "sql": "-- Q5. What is the on-time % for night and for day orders since launch?\nSELECT\n    period,\n    round(100.0 * count(*) FILTER (WHERE delivered_minutes <= promised_minutes) / count(*), 2) AS on_time_pct\nFROM orders_clean\nWHERE since_launch\nGROUP BY period\nORDER BY period DESC;\n"
+  },
+  {
+    "id": "q06",
+    "question": "Q6. What is the contribution margin per order, night and day, since launch?",
+    "rows": [
+      {
+        "period": "night",
+        "contribution_per_order": -21.52
+      },
+      {
+        "period": "day",
+        "contribution_per_order": 97.17
+      }
+    ],
+    "sql": "-- Q6. What is the contribution margin per order, night and day, since launch?\n-- Night orders also carry the cost of keeping 16 stores open every night.\nWITH store_cost AS (\n    SELECT 'night' AS period, sum(store_cost) AS cost FROM store_nights\n)\nSELECT\n    e.period,\n    round((sum(e.contribution_before_store) - coalesce(any_value(s.cost), 0)) / count(*), 2)\n        AS contribution_per_order\nFROM order_economics e\nLEFT JOIN store_cost s ON s.period = e.period\nGROUP BY e.period\nORDER BY e.period DESC;\n"
+  },
+  {
+    "id": "q07",
+    "question": "Q7. Which city has the most negative contribution margin per night order?",
+    "rows": [
+      {
+        "city": "Hyderabad",
+        "contribution_per_night_order": -52.14
+      },
+      {
+        "city": "Gurugram",
+        "contribution_per_night_order": -50.65
+      },
+      {
+        "city": "Mumbai",
+        "contribution_per_night_order": -9.41
+      },
+      {
+        "city": "Bengaluru",
+        "contribution_per_night_order": -1.77
+      }
+    ],
+    "sql": "-- Q7. Which city has the most negative contribution margin per night order?\nWITH orders AS (\n    SELECT city, count(*) AS orders, sum(contribution_before_store) AS contribution\n    FROM order_economics\n    WHERE period = 'night'\n    GROUP BY city\n),\ncosts AS (\n    SELECT city, sum(store_cost) AS cost FROM store_nights GROUP BY city\n)\nSELECT city, round((contribution - cost) / orders, 2) AS contribution_per_night_order\nFROM orders JOIN costs USING (city)\nORDER BY contribution_per_night_order;\n"
+  },
+  {
+    "id": "q08",
+    "question": "Q8. Of customers with at least one night order since launch, what % placed 2 or more?",
+    "rows": [
+      {
+        "night_customers": 8968,
+        "repeat_rate_pct": 85.72
+      }
+    ],
+    "sql": "-- Q8. Of customers with at least one night order since launch, what % placed 2 or more?\nWITH per_customer AS (\n    SELECT customer_id, count(*) AS night_orders\n    FROM orders_clean\n    WHERE since_launch AND period = 'night'\n    GROUP BY customer_id\n)\nSELECT\n    count(*) AS night_customers,\n    round(100.0 * count(*) FILTER (WHERE night_orders >= 2) / count(*), 2) AS repeat_rate_pct\nFROM per_customer;\n"
+  },
+  {
+    "id": "q09",
+    "question": "Q9. What is the refund rate (refunded GMV as % of GMV), night and day, since launch?",
+    "rows": [
+      {
+        "period": "night",
+        "refund_rate_pct": 2.72
+      },
+      {
+        "period": "day",
+        "refund_rate_pct": 1.81
+      }
+    ],
+    "sql": "-- Q9. What is the refund rate (refunded GMV as % of GMV), night and day, since launch?\n-- A refund counts in the period of the order it reverses, not when it was processed.\nWITH sales AS (\n    SELECT period, sum(gmv) AS gmv FROM orders_clean WHERE since_launch GROUP BY period\n),\nrefunds AS (\n    SELECT period, sum(refund_gmv) AS refunds FROM refunds_clean WHERE since_launch GROUP BY period\n)\nSELECT period, round(100.0 * refunds / gmv, 2) AS refund_rate_pct\nFROM sales JOIN refunds USING (period)\nORDER BY period DESC;\n"
+  },
+  {
+    "id": "q10",
+    "question": "Q10. How many duplicate order rows were removed?",
+    "rows": [
+      {
+        "duplicate_rows_removed": 3702
+      }
+    ],
+    "sql": "-- Q10. How many duplicate order rows were removed?\nSELECT count(*) - count(DISTINCT order_id) AS duplicate_rows_removed\nFROM raw_orders;\n"
+  },
+  {
+    "id": "q11",
+    "question": "Q11. How many raw rows have timestamps stamped in UTC?",
+    "rows": [
+      {
+        "utc_rows": 102224
+      }
+    ],
+    "sql": "-- Q11. How many raw rows have timestamps stamped in UTC?\nSELECT count(*) AS utc_rows\nFROM raw_orders\nWHERE created_at LIKE '%Z';\n"
+  },
+  {
+    "id": "q12",
+    "question": "Q12. Night orders per assigned user in each experiment group, and the % lift.",
+    "rows": [
+      {
+        "free_delivery_per_user": 0.7467,
+        "control_per_user": 0.6501,
+        "lift_pct": 14.85
+      }
+    ],
+    "sql": "-- Q12. Night orders per assigned user in each experiment group, and the % lift.\n-- The denominator is every assigned user, including those who never ordered at night.\nWITH users AS (\n    SELECT experiment_group, count(*) AS users FROM experiment GROUP BY experiment_group\n),\nnight_orders AS (\n    SELECT experiment_group, count(*) AS orders\n    FROM order_economics\n    WHERE period = 'night'\n    GROUP BY experiment_group\n),\nrates AS (\n    SELECT\n        max(orders / users) FILTER (WHERE experiment_group = 'free_delivery') AS free_delivery,\n        max(orders / users) FILTER (WHERE experiment_group = 'control')       AS control\n    FROM users JOIN night_orders USING (experiment_group)\n)\nSELECT\n    round(free_delivery, 4)                      AS free_delivery_per_user,\n    round(control, 4)                            AS control_per_user,\n    round(100 * (free_delivery / control - 1), 2) AS lift_pct\nFROM rates;\n"
+  }
+]
