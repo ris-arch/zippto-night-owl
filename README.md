@@ -4,7 +4,7 @@ Do midnight-to-4 AM orders make or lose money? Built for India AI Open, Round 2,
 
 **Answer:** each night order loses ₹21.52, while a day order earns ₹97.17. Night orders cover their own rider and packaging costs, but there are too few of them to pay for keeping stores open.
 
-- **Dashboard:** link to be added after deployment
+- **Dashboard:** https://zippto-night-owl-pyg5e2rbhqqtbzw3vr47qv.streamlit.app/
 - **Report and CFO memo:** [report/report.pdf](report/report.pdf)
 
 ## Run it
