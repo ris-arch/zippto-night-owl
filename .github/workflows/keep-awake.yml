@@ -1,0 +1,23 @@
+name: Keep dashboard awake
+
+# Free Streamlit apps sleep when nobody visits, so visit every 4 hours.
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.66.1
+      - run: playwright install --with-deps chromium
+      - run: python scripts/keep_awake.py

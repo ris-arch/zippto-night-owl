@@ -32,6 +32,7 @@ The dashboard only needs `outputs/`, which is in the repo.
 | `sql/deep_dives/` | Break-even, experiment, scenarios, weekly demand, refund choices |
 | `run_all.py` | Runs the SQL in DuckDB and saves the results |
 | `app.py` | Streamlit dashboard |
+| `.github/workflows/keep-awake.yml` | Visits the dashboard every 4 hours so the free hosting does not put it to sleep |
 | `tests/` | Checks the data, the 12 answers and the dashboard filters |
 
 The definitions come from the dataset's `questions.md`. The report lists the choices made where it left room.
