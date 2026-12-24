@@ -1,0 +1,7 @@
+step,issue,rows_affected,fix,rows_before,rows_after
+1,UTC and IST mixed,102224,Added 5h30m to times ending in Z,340249,340249
+2,City spellings,102359,Used the city of the store,340249,340249
+3,Duplicate rows,3702,Kept one row per order ID,340249,336547
+4,Test orders,900,Removed,336547,335647
+5,Cancelled orders,8661,Removed,335647,326986
+6,Refunds as negative rows,10005,"Moved to their own table, linked to the order",326986,316981

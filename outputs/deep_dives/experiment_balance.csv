@@ -1,0 +1,5 @@
+check_name,free_delivery,control,z_score
+1. Users in each group,21098.0,20902.0,0.96
+2. Orders per user before launch,3.4076,3.4141,-0.22
+3. GMV per user before launch,1961.7794,1972.9106,-0.62
+4. Share of users who ordered before launch,0.8682,0.8577,3.13

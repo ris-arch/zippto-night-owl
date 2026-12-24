@@ -2,7 +2,7 @@
 
 Do midnight-to-4 AM orders make or lose money? Built for India AI Open, Round 2, Data Analyst (Build).
 
-**Answer:** each night order loses ₹21.52, while a day order earns ₹97.17. Night orders cover their own rider and packaging costs, but there are too few of them to pay for keeping stores open.
+**Answer:** each night order loses ₹21.52, while a day order earns ₹97.17. Night orders cover their own rider and packaging costs, but there are too few of them to pay for keeping stores open. Free delivery brought extra orders at first, but that lift faded to zero by week 8.
 
 - **Dashboard:** https://zippto-night-owl-pyg5e2rbhqqtbzw3vr47qv.streamlit.app/
 - **Report and CFO memo:** [report/report.pdf](report/report.pdf)
@@ -29,8 +29,9 @@ The dashboard only needs `outputs/`, which is in the repo.
 | `sql/01_clean.sql` | Fixes time zones, duplicates, cities and test orders, and links refunds |
 | `sql/02_economics.sql` | Works out what each order earns and what each store-night costs |
 | `sql/q01.sql` to `q12.sql` | One query per business question |
-| `sql/deep_dives/` | Break-even, experiment, scenarios, weekly demand, refund choices |
+| `sql/deep_dives/` | Data quality, margin by hour band and city, experiment, break-even, scenarios, forecast |
 | `run_all.py` | Runs the SQL in DuckDB and saves the results |
+| `scripts/compare_forecasts.py` | Tests four simple forecasts and shows why the chosen one won |
 | `app.py` | Streamlit dashboard |
 | `.github/workflows/keep-awake.yml` | Visits the dashboard every 4 hours so the free hosting does not put it to sleep |
 | `tests/` | Checks the data, the 12 answers and the dashboard filters |
